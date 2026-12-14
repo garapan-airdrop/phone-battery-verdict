@@ -20,6 +20,13 @@ function pickOutputDir(): string {
   }
 }
 
+// The bounty gate: one line, at most 25 words and 200 characters.
+// Fail loudly rather than ship a verdict that breaks its own rules.
+const words = VERDICT.trim().split(/\s+/).length;
+if (VERDICT.includes("\n") || words > 25 || VERDICT.length > 200) {
+  throw new Error(`verdict breaks the gate: ${words} words, ${VERDICT.length} chars`);
+}
+
 const dir = pickOutputDir();
 mkdirSync(dir, { recursive: true });
 writeFileSync(join(dir, "entry.txt"), VERDICT + "\n", "utf8");
